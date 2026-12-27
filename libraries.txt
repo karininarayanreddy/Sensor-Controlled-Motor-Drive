@@ -1,0 +1,2 @@
+# No external Arduino libraries are required.
+# Uses only the built-in Arduino core.

@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "author": "Sree Karini Reddy K",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-nano",
+      "id": "nano",
+      "top": 20,
+      "left": 20,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-photoresistor-sensor",
+      "id": "ldr",
+      "top": -10,
+      "left": 300,
+      "attrs": {
+        "lux": "400",
+        "threshold": "2.5"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "motor_indicator",
+      "top": 180,
+      "left": 310,
+      "attrs": {
+        "color": "green",
+        "label": "Motor enable"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 210,
+      "left": 390,
+      "attrs": {
+        "value": "220"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "nano:5V",
+      "ldr:VCC",
+      "red",
+      []
+    ],
+    [
+      "nano:GND.1",
+      "ldr:GND",
+      "black",
+      []
+    ],
+    [
+      "nano:A0",
+      "ldr:AO",
+      "green",
+      []
+    ],
+    [
+      "nano:5",
+      "motor_indicator:A",
+      "green",
+      []
+    ],
+    [
+      "motor_indicator:C",
+      "r1:1",
+      "green",
+      []
+    ],
+    [
+      "r1:2",
+      "nano:GND.1",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

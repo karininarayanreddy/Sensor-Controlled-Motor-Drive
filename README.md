@@ -1,131 +1,88 @@
-# Sensor-Controlled Motor Drive
+# Simulation - Sensor-Controlled Motor Drive
 
-A sensor-based DC motor control system designed around an Arduino Nano Every, an LDR-based light sensing circuit, and an L293D H-bridge motor driver. The project combines sensor interfacing, motor-control logic, regulated power supply design, and PCB development using KiCad.
+This folder contains a reconstructed LDR-based control demonstration derived
+from the available original schematic.
 
-## Project Overview
+## Important hardware/simulation distinction
 
-The system is designed to detect changes in ambient light intensity using a Light Dependent Resistor (LDR). The sensor signal is read by the microcontroller, which determines the motor-control state based on the detected light condition.
+The original schematic identifies an **Arduino Nano Every**, an **L293D motor
+driver**, an **LDR voltage-divider network**, an **LM7805 regulator**, a 12V
+input, and a DC motor.
 
-The original circuit design includes an Arduino Nano Every, L293D motor driver, LDR voltage-divider network, LM7805 voltage regulator, and a DC motor.
+Wokwi's documented supported-board list includes the classic Arduino Nano
+(ATmega328P), but not the Arduino Nano Every. Therefore, this simulation uses
+the classic Arduino Nano as a controller stand-in.
 
-A reconstructed Wokwi simulation was developed to demonstrate the LDR-based control logic and verify the expected response under different light conditions.
+Wokwi does not provide a built-in L293D or DC motor model in its standard
+parts library. The green LED connected to D5 is only a visual indicator of
+the motor-enable command. It does not simulate motor rotation, load, current,
+driver voltage drop, or the L293D's electrical behavior.
 
-## System Features
+The simulation exercises the LDR reading and reconstructed control outputs.
+It is **not** a simulation of the complete original power and motor-driver
+circuit.
 
-- LDR-based ambient light detection.
-- Arduino-based sensor processing.
-- L293D H-bridge motor-driver interface in the original schematic.
-- 12V input and 5V regulated logic supply using an LM7805.
-- PWM-based motor-enable command in the reconstructed firmware.
-- Schematic and PCB design using KiCad.
-- Reconstructed firmware and simulation-based functional checks.
+## Files
 
-## Hardware Components in the Original Design
+- `sketch.ino` - Reconstructed Arduino firmware.
+- `diagram.json` - Wokwi circuit using an Arduino Nano stand-in, photoresistor
+  sensor, and motor-enable indicator LED.
+- `libraries.txt` - External library list (none required).
 
-| Component | Function |
+## Reconstructed pin mapping
+
+| Function | Arduino simulation pin |
 |---|---|
-| Arduino Nano Every | Main controller |
-| L293D | H-bridge motor driver |
-| LDR | Ambient light sensing |
-| R2 | LDR voltage-divider resistor |
-| LM7805 | 5V voltage regulation |
-| DC motor | Motor output |
-| C1 | Supply filtering |
-| J1 | 12V input connector |
+| LDR analog output | A0 |
+| L293D EN1 / motor enable | D5 (PWM) |
+| L293D 1A | D6 |
+| L293D 2A | D7 |
 
-Exact passive-component values are not included here because they have not yet been recovered from the original editable design.
+These pin assignments are a reconstruction for the demonstration and have
+not been verified against the original editable KiCad project.
 
-## System Working Principle
+## Control behavior
 
-1. The LDR responds to changes in ambient light intensity.
-2. The voltage-divider circuit converts the sensor response into an analog voltage.
-3. The microcontroller reads the analog input.
-4. The firmware compares the reading against a configured threshold.
-5. The control logic generates a motor-enable command.
-6. In the original design, the L293D is intended to interface the controller with the DC motor.
+The demonstration currently assumes that the motor command turns ON in dark
+conditions and OFF in bright conditions. This is an explicit, adjustable
+assumption because the available schematic image does not establish the
+intended light-to-motor behavior.
 
-## Simulation
+The firmware uses an ADC threshold of 512. It prints the sensor reading,
+detected light condition, and motor command to the Serial Monitor.
 
-A reconstructed control demonstration was created using Wokwi.
+To reverse the behavior, change:
 
-The simulation uses a standard Arduino Nano as a substitute for the original Arduino Nano Every. An LED indicates the motor-enable command because the complete L293D and DC motor circuit is not simulated.
-
-### Simulation Test Results
-
-| Test condition | Observed response | Result |
-|---|---|---|
-| Normal / baseline | Baseline sensor and control state | Verified |
-| Bright condition | Motor command OFF | Verified |
-| Dark condition | Motor command ON | Verified |
-
-The tests verified the reconstructed firmware's expected LDR threshold behavior.
-
-### Simulation Evidence
-
-**Normal condition**
-
-![Normal condition](Images/Simulation_Test_Results/01_Normal_Condition.png)
-
-**Bright condition**
-
-![Bright condition](Images/Simulation_Test_Results/02_Bright_Condition.png)
-
-**Dark condition**
-
-![Dark condition](Images/Simulation_Test_Results/03_Dark_Condition.png)
-
-## Design Tools
-
-- **KiCad:** Schematic capture and PCB layout.
-- **Wokwi:** Reconstructed circuit and control-logic simulation.
-- **Arduino IDE:** Firmware development environment.
-
-## Repository Structure
-
-```text
-Sensor-Controlled-Motor-Drive/
-│
-├── README.md
-│
-├── Documentation/
-│   ├── System_Architecture.md
-│   ├── Circuit_Design.md
-│   ├── Power_Supply_Analysis.md
-│   └── Simulation_Test_Report.md
-│
-├── Images/
-│   ├── Original_Design/
-│   │   └── Original_Schematic.png
-│   │
-│   └── Simulation_Test_Results/
-│       ├── 01_Normal_Condition.png
-│       ├── 02_Bright_Condition.png
-│       └── 03_Dark_Condition.png
-│
-├── Simulation/
-│   ├── sketch.ino
-│   ├── diagram.json
-│   ├── libraries.txt
-│   └── README.md
-│
-└── Hardware/
-    └── BOM.md
+```cpp
+const bool MOTOR_ON_IN_BRIGHT_LIGHT = false;
 ```
 
-## Project Status
+to `true` in `sketch.ino`.
 
-- Original circuit schematic documented.
-- Reconstructed Arduino firmware developed.
-- Wokwi simulation configured and executed.
-- Normal, bright, and dark operating conditions verified in simulation.
-- Technical documentation in progress.
-- Original editable KiCad files and original firmware are currently unavailable.
+The threshold can be adjusted using `LIGHT_THRESHOLD` after observing the
+simulated LDR readings.
 
-## Limitations
+## How to run
 
-The Wokwi simulation demonstrates the reconstructed sensor-reading and motor-control logic. It does not reproduce the complete original hardware circuit.
+1. Create a new Arduino Nano project in Wokwi.
+2. Replace its `sketch.ino` and `diagram.json` with the files in this folder.
+3. Keep `libraries.txt` in the project root.
+4. Start the simulation and open the Serial Monitor.
+5. Change the photoresistor's `lux` control to test bright and dark conditions.
+6. Observe the motor-enable indicator LED and Serial Monitor output.
 
-- The original Arduino Nano Every is represented by a standard Arduino Nano in simulation.
-- The L293D and physical DC motor are not electrically simulated.
-- The LED is only an indicator of the motor-enable command.
-- The LM7805 power-supply stage is
+## Validation status
+
+The files are a starting reconstruction and have not yet been validated in a
+live Wokwi run. Record actual test screenshots and observed threshold values
+only after running the simulation.
+
+## Scope and limitations
+
+- No physical hardware is claimed.
+- No original firmware has been recovered.
+- No original KiCad project files have been recovered.
+- The Nano Every is represented by a classic Nano simulation stand-in.
+- The L293D and DC motor are not electrically simulated.
+- The 12V-to-5V LM7805 power stage is not part of this Wokwi demonstration.
+- No motor speed, torque, current, thermal, or load tests are represented.
